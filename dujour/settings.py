@@ -133,3 +133,6 @@ SOCIALACCOUNT_PROVIDERS = \
 SOCIALACCOUNT_AUTO_SIGNUP = True
 SOCIALACCOUNT_QUERY_EMAIL = True
 SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'
+
+# Keep existing primary key type (Django 6 defaults to BigAutoField)
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
