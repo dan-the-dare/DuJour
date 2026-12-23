@@ -13,4 +13,4 @@ python3-openid==3.2.0
 pytz==2026.6
 requests==2.34.2
 six==1.17.0
-stevedore==1.8.0
+stevedore==5.10.0
