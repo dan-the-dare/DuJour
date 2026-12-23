@@ -1,4 +1,4 @@
-certifi==2026.10.18
+certifi==2026.11.20
 chardet==3.0.4
 defusedxml==0.7.1
 Django==5.2.20
