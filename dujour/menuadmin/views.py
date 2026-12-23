@@ -7,6 +7,10 @@ from django.views.generic.edit import FormView
 from dujour.restaurants.models import Restaurant, Menu, MenuItem, MenuItemRegion
 from dujour.menuadmin.forms import CreateItemAndRegionForm, UpdateItemAndRegionForm, DeleteItemAndRegionForm
 
+def is_ajax(request):
+    # HttpRequest.is_ajax() was removed in Django 4.0; jQuery still sends this header.
+    return request.headers.get('x-requested-with') == 'XMLHttpRequest'
+
 class MenuAdminIndexView(ListView):
     template_name = 'menuadmin/index.html'
     model = Restaurant
@@ -32,7 +36,7 @@ class CreateItemAndRegionView(FormView):
 
     def form_valid(self, form):
         pk = form.create_item_and_region()
-        if self.request.is_ajax():
+        if is_ajax(self.request):
             return JsonResponse({'status': 'success', 'pk': pk})
         else:
             return super(CreateItemAndRegionView, self).form_valid(form)
@@ -42,7 +46,7 @@ class UpdateItemAndRegionView(FormView):
 
     def form_valid(self, form):
         pk = form.update_item_and_region()
-        if self.request.is_ajax():
+        if is_ajax(self.request):
             return JsonResponse({'status': 'success'})
         else:
             return super(UpdateItemAndRegionView, self).form_valid(form)
@@ -52,7 +56,7 @@ class DeleteItemAndRegionView(FormView):
 
     def form_valid(self, form):
         pk = form.delete_item_and_region()
-        if self.request.is_ajax():
+        if is_ajax(self.request):
             return JsonResponse({'status': 'success'})
         else:
             return super(DeleteItemAndRegionView, self).form_valid(form)
