@@ -2,7 +2,8 @@ certifi==2026.10.18
 chardet==3.0.4
 defusedxml==0.7.1
 Django==4.2.16
-django-allauth==0.43
+django-allauth==65.14.1
+PyJWT[crypto]>=2.0,<3
 idna==3.15
 mysqlclient==1.3.14
 oauthlib==4.0.0
@@ -11,6 +12,5 @@ Pillow==13.0.0
 python3-openid==3.2.0
 pytz==2015.7
 requests==2.33.0
-requests-oauthlib==0.5.0
 six==1.9.0
 stevedore==1.8.0
