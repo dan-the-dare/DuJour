@@ -46,3 +46,10 @@ sudo apt-get install python3-dev freetds-dev
 * Install dependencies: ```pip install -r requirements.txt```
 * Create database: ```./manage.py migrate```
 * Run server: ```./manage.py runserver```
+
+
+## Running tests
+```
+./manage.py test
+```
+Tests also run in CI via GitHub Actions (`.github/workflows/ci.yml`).
