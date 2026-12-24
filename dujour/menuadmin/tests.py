@@ -60,7 +60,7 @@ class ItemAndRegionFormTests(MenuAdminTestCase):
 
 class MenuAdminViewTests(MenuAdminTestCase):
     def setUp(self):
-        self.client.force_login(User.objects.create_user('alice', password='pw'))
+        self.client.force_login(User.objects.create_user('alice', password='pw', is_staff=True))
 
     def test_login_required(self):
         self.client.logout()
