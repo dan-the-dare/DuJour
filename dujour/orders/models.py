@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -13,9 +15,11 @@ class Order(models.Model):
     comments = models.TextField(blank=True)
 
     def __str__(self):
-        return self.menu_item.name
+        return self.menu_item.name if self.menu_item else 'Custom order'
 
     def extended_price(self):
+        if self.menu_item is None:
+            return Decimal('0')
         return self.quantity * self.menu_item.price
 
 class OrderMenuItemTypeOption(models.Model):
