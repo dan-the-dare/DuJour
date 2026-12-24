@@ -1,5 +1,6 @@
 from django.http import JsonResponse
 from django.shortcuts import render
+from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, View
 from django.views.generic.base import TemplateView
 from django.views.generic.edit import FormView
@@ -33,6 +34,7 @@ class MenuAdminMenuView(DetailView):
 
 class CreateItemAndRegionView(FormView):
     form_class = CreateItemAndRegionForm
+    success_url = reverse_lazy('menu_admin_index')
 
     def form_valid(self, form):
         pk = form.create_item_and_region()
@@ -43,6 +45,7 @@ class CreateItemAndRegionView(FormView):
 
 class UpdateItemAndRegionView(FormView):
     form_class = UpdateItemAndRegionForm
+    success_url = reverse_lazy('menu_admin_index')
 
     def form_valid(self, form):
         pk = form.update_item_and_region()
@@ -53,6 +56,7 @@ class UpdateItemAndRegionView(FormView):
 
 class DeleteItemAndRegionView(FormView):
     form_class = DeleteItemAndRegionForm
+    success_url = reverse_lazy('menu_admin_index')
 
     def form_valid(self, form):
         pk = form.delete_item_and_region()
