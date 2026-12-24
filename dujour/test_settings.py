@@ -9,6 +9,9 @@ from dujour import settings
 
 def load_settings(**env):
     """Re-import the settings module with only the given environment variables set."""
+    # reload() keeps old attributes, so drop them first to avoid leaking between tests
+    for name in [n for n in vars(settings) if n.isupper()]:
+        delattr(settings, name)
     with mock.patch.dict(os.environ, env, clear=True):
         return importlib.reload(settings)
 
