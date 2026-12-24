@@ -1,5 +1,5 @@
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, View
 from django.views.generic.base import TemplateView
@@ -67,7 +67,7 @@ class DeleteItemAndRegionView(FormView):
 
 class LoadRegionView(View):
     def get(self, request):
-        region = MenuItemRegion.objects.get(pk=request.GET.get('menu_item_region_id'))
+        region = get_object_or_404(MenuItemRegion, pk=request.GET.get('menu_item_region_id'))
         region_data = {'id': region.id, 'ne_lat': region.ne_lat, 'ne_lng': region.ne_lng, 'sw_lat': region.sw_lat, 'sw_lng': region.sw_lng}
         menu_item_data = {'name': region.menu_item.name, 'price': region.menu_item.price}
         return JsonResponse({'data': {'region': region_data, 'menu_item': menu_item_data}})
