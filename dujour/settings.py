@@ -139,3 +139,13 @@ SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'
 
 # Keep existing primary key type (Django 6 defaults to BigAutoField)
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
+
+
+# HTTPS hardening. Off by default (the app may be served over plain HTTP);
+# set DJANGO_HTTPS=1 where TLS is terminated in front of Django.
+if os.environ.get('DJANGO_HTTPS', '') == '1':
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

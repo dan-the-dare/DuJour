@@ -35,3 +35,20 @@ class SettingsTests(SimpleTestCase):
     def test_allowed_hosts_parsed_from_environment(self):
         loaded = load_settings(DJANGO_SECRET_KEY='x', DJANGO_ALLOWED_HOSTS='a.com,b.com')
         self.assertEqual(loaded.ALLOWED_HOSTS, ['a.com', 'b.com'])
+
+
+class HttpsSettingsTests(SimpleTestCase):
+    def tearDown(self):
+        importlib.reload(settings)
+
+    def test_https_hardening_is_off_by_default(self):
+        loaded = load_settings(DJANGO_SECRET_KEY='x')
+        self.assertFalse(getattr(loaded, 'SECURE_SSL_REDIRECT', False))
+        self.assertFalse(getattr(loaded, 'SESSION_COOKIE_SECURE', False))
+
+    def test_https_hardening_can_be_enabled(self):
+        loaded = load_settings(DJANGO_SECRET_KEY='x', DJANGO_HTTPS='1')
+        self.assertTrue(loaded.SECURE_SSL_REDIRECT)
+        self.assertTrue(loaded.SESSION_COOKIE_SECURE)
+        self.assertTrue(loaded.CSRF_COOKIE_SECURE)
+        self.assertGreater(loaded.SECURE_HSTS_SECONDS, 0)
