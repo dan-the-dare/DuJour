@@ -9,7 +9,7 @@ class NonAjaxPostTests(TestCase):
     """A plain (non-AJAX) valid POST used to fail: the views had no success_url."""
 
     def setUp(self):
-        self.client.force_login(User.objects.create_user('alice', password='pw'))
+        self.client.force_login(User.objects.create_user('alice', password='pw', is_staff=True))
         self.menu = Menu.objects.create(restaurant=Restaurant.objects.create(name='Soup Place'), file='m.png')
 
     def test_create_redirects_to_menu_admin_index(self):

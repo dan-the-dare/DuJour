@@ -12,7 +12,7 @@ class AjaxViewTests(TestCase):
     """The menu editor posts via jQuery; these views used to crash on request.is_ajax()."""
 
     def setUp(self):
-        self.client.force_login(User.objects.create_user('alice', password='pw'))
+        self.client.force_login(User.objects.create_user('alice', password='pw', is_staff=True))
         self.menu = Menu.objects.create(restaurant=Restaurant.objects.create(name='Soup Place'), file='m.png')
 
     def create(self):
