@@ -7,7 +7,7 @@ from dujour.restaurants.models import Restaurant
 class AddItemForm(forms.Form):
     restaurant_id = forms.IntegerField()
     menu_item_id = forms.IntegerField(required=False)
-    quantity = forms.IntegerField()
+    quantity = forms.IntegerField(min_value=1)
     comments = forms.CharField(required=False)
 
     def add_item(self, user):
