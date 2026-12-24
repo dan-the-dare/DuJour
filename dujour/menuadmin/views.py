@@ -12,6 +12,12 @@ def is_ajax(request):
     # HttpRequest.is_ajax() was removed in Django 4.0; jQuery still sends this header.
     return request.headers.get('x-requested-with') == 'XMLHttpRequest'
 
+class JsonErrorsMixin:
+    """These views have no template, so an invalid form must be answered with JSON errors."""
+
+    def form_invalid(self, form):
+        return JsonResponse(form.errors, status=400)
+
 class MenuAdminIndexView(ListView):
     template_name = 'menuadmin/index.html'
     model = Restaurant
@@ -32,7 +38,7 @@ class MenuAdminMenuView(DetailView):
         context['region_list'] = MenuItemRegion.objects.filter(menu_item__menu__id=self.object.id)
         return context
 
-class CreateItemAndRegionView(FormView):
+class CreateItemAndRegionView(JsonErrorsMixin, FormView):
     form_class = CreateItemAndRegionForm
     success_url = reverse_lazy('menu_admin_index')
 
@@ -43,7 +49,7 @@ class CreateItemAndRegionView(FormView):
         else:
             return super(CreateItemAndRegionView, self).form_valid(form)
 
-class UpdateItemAndRegionView(FormView):
+class UpdateItemAndRegionView(JsonErrorsMixin, FormView):
     form_class = UpdateItemAndRegionForm
     success_url = reverse_lazy('menu_admin_index')
 
@@ -54,7 +60,7 @@ class UpdateItemAndRegionView(FormView):
         else:
             return super(UpdateItemAndRegionView, self).form_valid(form)
 
-class DeleteItemAndRegionView(FormView):
+class DeleteItemAndRegionView(JsonErrorsMixin, FormView):
     form_class = DeleteItemAndRegionForm
     success_url = reverse_lazy('menu_admin_index')
 
