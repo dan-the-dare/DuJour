@@ -2,13 +2,14 @@ from django.conf.urls import include
 from django.urls import re_path
 from django.contrib import admin
 from django.contrib.auth.decorators import login_required
+from django.views.generic import RedirectView
 
 from dujour.orders.views import GraphicalOrderEntryView, TextOrderEntryView, AutoFillOrderEntryView, \
     HistoryOrderEntryView, CartView, UpdateOrderView, DeleteOrderView, ListOrdersView, \
     GraphicalListRestaurantsView
 
 urlpatterns = [
-    re_path(r'^$', login_required(GraphicalOrderEntryView.as_view())),
+    re_path(r'^$', login_required(RedirectView.as_view(pattern_name='graphical_list_restaurants'))),
     re_path(r'^graphical/$', login_required(GraphicalListRestaurantsView.as_view()), name='graphical_list_restaurants'),
     re_path(r'^graphical/(?P<restaurant_id>[0-9]+)/$', login_required(GraphicalOrderEntryView.as_view()), name='graphical_place_order'),
     re_path(r'^text/$', login_required(TextOrderEntryView.as_view()), name='text_place_order'),
