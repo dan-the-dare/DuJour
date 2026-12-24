@@ -43,7 +43,7 @@ For Ubuntu, one thing you'll have to do is install these packages:
 sudo apt-get install python3-dev freetds-dev
 ```
 * Change to this repo's directory
-* Install dependencies: ```pip install -r requirements.txt```
+* Install dependencies: ```pipenv install --dev``` (then `pipenv shell`, or prefix commands with `pipenv run`)
 * Enable dev mode: ```export DJANGO_DEBUG=1``` (production must instead set `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`; set `DJANGO_HTTPS=1` if served over HTTPS)
 * Create database: ```./manage.py migrate```
 * Run server: ```./manage.py runserver```
@@ -51,6 +51,6 @@ sudo apt-get install python3-dev freetds-dev
 
 ## Running tests
 ```
-DJANGO_DEBUG=1 ./manage.py test
+DJANGO_DEBUG=1 pipenv run python manage.py test
 ```
 Tests also run in CI via GitHub Actions (`.github/workflows/ci.yml`).
