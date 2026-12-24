@@ -14,14 +14,14 @@ class Command(BaseCommand):
         parser.add_argument('db_name')
 
     def handle(self, *args, **options):
-        # reset history
-        User.objects.all().delete()
-
         # connect to lunchpac db
         conn = pymssql.connect(options['db_server'], options['db_user'], options['db_pass'], options['db_name'])
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM users')
         row = cursor.fetchone()
+
+        # reset history (only after the source is reachable, so a failed connect keeps existing data)
+        User.objects.all().delete()
 
         # parse all order rows
         while row:
