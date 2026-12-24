@@ -44,7 +44,7 @@ sudo apt-get install python3-dev freetds-dev
 ```
 * Change to this repo's directory
 * Install dependencies: ```pip install -r requirements.txt```
-* Enable dev mode: ```export DJANGO_DEBUG=1``` (production must instead set `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`)
+* Enable dev mode: ```export DJANGO_DEBUG=1``` (production must instead set `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`; set `DJANGO_HTTPS=1` if served over HTTPS)
 * Create database: ```./manage.py migrate```
 * Run server: ```./manage.py runserver```
 
