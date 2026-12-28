@@ -1,7 +1,8 @@
 from django.urls import reverse
 from django.db.models import Count
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.http import Http404
+from django.shortcuts import get_object_or_404, render
 from django.views.generic import ListView, UpdateView, DeleteView
 from django.views.generic.edit import FormView
 import datetime
@@ -25,8 +26,10 @@ class GraphicalOrderEntryView(FormView):
 
     def get_context_data(self, **kwargs):
         context = super(GraphicalOrderEntryView, self).get_context_data(**kwargs)
-        restaurant = Restaurant.objects.get(pk=self.kwargs['restaurant_id'])
-        menu = Menu.objects.get(restaurant=restaurant)
+        restaurant = get_object_or_404(Restaurant, pk=self.kwargs['restaurant_id'])
+        menu = Menu.objects.filter(restaurant=restaurant).first()
+        if menu is None:
+            raise Http404('This restaurant has no menu.')
         context['restaurant'] = restaurant
         context['object'] = menu
         context['region_list'] = MenuItemRegion.objects.filter(menu_item__menu=menu)

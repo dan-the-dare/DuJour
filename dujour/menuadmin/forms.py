@@ -2,6 +2,12 @@ from django import forms
 
 from dujour.restaurants.models import Menu, MenuItem, MenuItemRegion
 
+
+def _require_exists(model, pk, label):
+    if not model.objects.filter(pk=pk).exists():
+        raise forms.ValidationError('Unknown %s.' % label)
+    return pk
+
 class CreateItemAndRegionForm(forms.Form):
     menu_id = forms.IntegerField()
     sw_lat = forms.FloatField()
@@ -10,6 +16,9 @@ class CreateItemAndRegionForm(forms.Form):
     ne_lng = forms.FloatField()
     menu_item_name = forms.CharField(max_length=255)
     menu_item_price = forms.DecimalField()
+
+    def clean_menu_id(self):
+        return _require_exists(Menu, self.cleaned_data['menu_id'], 'menu')
 
     def create_item_and_region(self):
         menu = Menu.objects.get(pk=self.cleaned_data['menu_id'])
@@ -29,6 +38,9 @@ class UpdateItemAndRegionForm(forms.Form):
     menu_item_name = forms.CharField(max_length=255)
     menu_item_price = forms.DecimalField()
 
+    def clean_region_id(self):
+        return _require_exists(MenuItemRegion, self.cleaned_data['region_id'], 'region')
+
     def update_item_and_region(self):
         menu_item_region = MenuItemRegion.objects.get(pk=self.cleaned_data['region_id'])
         menu_item = menu_item_region.menu_item
@@ -45,6 +57,9 @@ class UpdateItemAndRegionForm(forms.Form):
 
 class DeleteItemAndRegionForm(forms.Form):
     region_id = forms.IntegerField()
+
+    def clean_region_id(self):
+        return _require_exists(MenuItemRegion, self.cleaned_data['region_id'], 'region')
 
     def delete_item_and_region(self):
         menu_item_region = MenuItemRegion.objects.get(pk=self.cleaned_data['region_id'])
