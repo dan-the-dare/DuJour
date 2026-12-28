@@ -1,0 +1,25 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+certifi = "==2026.11.20"
+chardet = "==7.7.0"
+defusedxml = "==0.7.1"
+django = "==6.1.4"
+django-allauth = "==65.23.3"
+pyjwt = {version = ">=2.0,<3", extras = ["crypto"]}
+idna = "==3.22"
+oauthlib = "==4.0.1"
+pbr = "==7.1.3"
+pillow = "==13.0.0"
+pymssql = "==2.4.8"
+python3-openid = "==3.2.0"
+pytz = "==2026.6"
+requests = "==2.34.2"
+six = "==1.17.0"
+stevedore = "==5.10.0"
+
+[requires]
+python_version = "3.13"

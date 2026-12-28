@@ -19,13 +19,16 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/1.8/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = '&+$0!a)fv^ba%_v*5*iqu*bq+88-xnb=_ye_z7750ew&97!cmr'
+# Set DJANGO_DEBUG=1 for local development. Production must set DJANGO_SECRET_KEY
+# and DJANGO_ALLOWED_HOSTS (comma-separated).
+DEBUG = os.environ.get('DJANGO_DEBUG', '') == '1'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+if DEBUG:
+    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'insecure-dev-only-key')
+else:
+    SECRET_KEY = os.environ['DJANGO_SECRET_KEY']  # fail loudly if unset
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h]
 
 
 # Application definition
@@ -136,3 +139,13 @@ SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'
 
 # Keep existing primary key type (Django 6 defaults to BigAutoField)
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
+
+
+# HTTPS hardening. Off by default (the app may be served over plain HTTP);
+# set DJANGO_HTTPS=1 where TLS is terminated in front of Django.
+if os.environ.get('DJANGO_HTTPS', '') == '1':
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
