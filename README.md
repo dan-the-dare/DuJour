@@ -24,6 +24,8 @@ See [Pipfile](Pipfile) for direct dependencies and [Pipfile.lock](Pipfile.lock) 
 
 If you need to build `pymssql` from source on Ubuntu, install the development headers with `sudo apt-get install python3-dev freetds-dev`.
 
+The temporary Pillow Git pin builds from source and requires Git, a C compiler, and the JPEG and zlib development headers. On Ubuntu, install `libjpeg-dev` and `zlib1g-dev`. See [Pillow’s build instructions](https://pillow.readthedocs.io/en/latest/installation/building-from-source.html) for other platforms.
+
 In production, leave debug mode off and set `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`. Set `DJANGO_HTTPS=1` if served over HTTPS.
 
 ## Running tests

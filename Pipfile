@@ -13,7 +13,8 @@ pyjwt = {version = ">=2.0,<3", extras = ["crypto"]}
 idna = "==3.22"
 oauthlib = "==4.0.1"
 pbr = "==7.1.3"
-pillow = "==13.0.0"
+# GHSA-rr9w-vmjp-9cg9: use the upstream fix until a patched release is available.
+pillow = {git = "https://github.com/python-pillow/Pillow.git", ref = "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"}
 pymssql = "==2.4.8"
 python3-openid = "==3.2.0"
 pytz = "==2026.6"
