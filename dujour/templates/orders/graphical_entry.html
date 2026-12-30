@@ -33,66 +33,49 @@ L.imageOverlay(url, bounds).addTo(map);
 // tell leaflet that the map is exactly as big as the image
 map.setMaxBounds(bounds);
 
-// open modal to ask for quantity + comments on item click
-$("#item-dialog").dialog({
-	autoOpen: false,
-	width: 400,
-	buttons: [
-		{
-			text: "Add to My Order",
-			click: function() {
-                $.ajax({
-                    url : "{% url 'graphical_place_order' restaurant.pk %}",
-                    type : "POST",
-                    dataType: "json",
-                    data : {
-                        restaurant_id: $('#restaurant-id').val(),
-                        menu_item_id: $('#menu-item-id').val(),
-                        quantity: $('#quantity-field').val(),
-                        comments: $('#comments-field').val(),
-                        csrfmiddlewaretoken: '{{ csrf_token }}'
-                        },
-                    success : function(json) {
-                        if (json['status'] === 'success')
-                        {
-                            window.location.replace(json['redirect_url']);
-                        }
-                        else
-                        {
-                            alert('Error saving this region');
-                        }
-                    },
-                    error : function(xhr,errmsg,err) {
-                        alert('Error: ' + xhr.status + ': ' + xhr.responseText);
-                    }
-                });
-				$(this).dialog("close");
-			}
-		},
-		{
-			text: "Cancel",
-			click: function() {
-				$( this ).dialog( "close" );
-			}
-		}
-	]
+const itemDialog = document.getElementById('item-dialog');
+const orderForm = document.getElementById('graphical-order-form');
+const addButton = document.getElementById('add-to-order');
+
+orderForm.addEventListener('submit', function(event) {
+    event.preventDefault();
+    addButton.disabled = true;
+
+    $.ajax({
+        url: orderForm.action,
+        type: 'POST',
+        dataType: 'json',
+        data: $(orderForm).serialize(),
+        success: function(response) {
+            if (response.status === 'success') {
+                window.location.replace(response.redirect_url);
+            } else {
+                alert('Could not add this item to your order.');
+            }
+        },
+        error: function(xhr) {
+            alert('Error: ' + xhr.status + ': ' + xhr.responseText);
+        },
+        complete: function() {
+            addButton.disabled = false;
+        }
+    });
+});
+
+document.getElementById('cancel-order').addEventListener('click', function() {
+    itemDialog.close();
 });
 
 function addItem(menuItemId, menuItemName) {
-    $('#restaurant-id').val({{ restaurant.pk }})
-    $('#menu-item-id').val(menuItemId);
-    $('#quantity-field').val('1');
-    $('#comments-field').val('');
-    $('#item-name').html(menuItemName);
-    $('#item-dialog').dialog( "option", "title", "Add Item" );
-	$('#item-dialog').dialog('open');
-    $('#comments-field').focus();
-	event.preventDefault();
+    orderForm.reset();
+    document.getElementById('menu-item-id').value = menuItemId;
+    document.getElementById('item-name').textContent = menuItemName;
+    itemDialog.showModal();
 }
 
 // draw menu item regions
 {% for region in region_list %}
-L.rectangle([[{{ region.ne_lat }}, {{ region.ne_lng }}], [{{ region.sw_lat }}, {{ region.sw_lng }}]], {color: "#ff7800", weight: 1}).addTo(map).on('click', function(e) { addItem({{region.id}}, "{{region.menu_item.name|escapejs}}"); });
+L.rectangle([[{{ region.ne_lat }}, {{ region.ne_lng }}], [{{ region.sw_lat }}, {{ region.sw_lng }}]], {color: "#ff7800", weight: 1}).addTo(map).on('click', function() { addItem({{ region.menu_item_id }}, "{{region.menu_item.name|escapejs}}"); });
 {% endfor %}
 
 </script>
@@ -109,13 +92,19 @@ L.rectangle([[{{ region.ne_lat }}, {{ region.ne_lng }}], [{{ region.sw_lat }}, {
 <div id="map">
 </div>
 
-<div id="item-dialog">
-    <input type="hidden" name="restaurant_id" id="restaurant-id"/>
-    <input type="hidden" name="menu_item_id" id="menu-item-id"/>
-    <span id="item-name"></span><hr/>
-    <label for="quantity-field">Quantity</label>
-    <input type="text" id="quantity-field" name="quantity" value="1" size="2"/><br/>
-    <label for="comments-field">Special&nbsp;Instructions/Comments</label><br/>
-    <textarea id="comments-field" name="comments"></textarea>
-</div>
+<dialog id="item-dialog" aria-labelledby="item-dialog-title">
+    <h2 id="item-dialog-title">Add Item</h2>
+    <form id="graphical-order-form" method="post" action="{% url 'graphical_place_order' restaurant.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="restaurant_id" value="{{ restaurant.pk }}"/>
+        <input type="hidden" name="menu_item_id" id="menu-item-id"/>
+        <span id="item-name"></span><hr/>
+        <label for="quantity-field">Quantity</label>
+        <input type="number" id="quantity-field" name="quantity" value="1" min="1" required/><br/>
+        <label for="comments-field">Special&nbsp;Instructions/Comments</label><br/>
+        <textarea id="comments-field" name="comments" autofocus></textarea>
+        <button id="add-to-order" type="submit">Add to My Order</button>
+        <button id="cancel-order" type="button">Cancel</button>
+    </form>
+</dialog>
 {% endblock %}

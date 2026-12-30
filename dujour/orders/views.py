@@ -1,3 +1,5 @@
+from collections import Counter
+
 from django.urls import reverse
 from django.db.models import Count
 from django.http import JsonResponse
@@ -70,8 +72,13 @@ class AutoFillOrderEntryView(FormView):
         context = super(AutoFillOrderEntryView, self).get_context_data(**kwargs)
         restaurants = [dr.restaurant for dr in DayRestaurant.objects.filter(day_of_week=datetime.datetime.today().weekday())]
         menus = Menu.objects.filter(restaurant__in=restaurants)
-        menu_items = MenuItem.objects.filter(menu__in=menus)
-        context['menu_items'] = menu_items
+        menu_items = MenuItem.objects.filter(menu__in=menus).select_related('menu__restaurant')
+        item_labels = [(item, f'{item.name} ({item.menu.restaurant.name})') for item in menu_items]
+        label_counts = Counter(label for _, label in item_labels)
+        context['menu_choices'] = [
+            (item, f'{label} [#{item.pk}]' if label_counts[label] > 1 else label)
+            for item, label in item_labels
+        ]
         return context
 
     def form_valid(self, form):

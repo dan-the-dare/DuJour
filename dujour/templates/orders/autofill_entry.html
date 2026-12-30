@@ -3,30 +3,22 @@
 {% load static %}
 
 {% block js-body %}
-    <script type="text/javascript">
-        $(function() {
-            var availableItems = [
-                {% for item in menu_items %}
-                    {
-                        restaurant_id: {{ item.menu.restaurant.pk }},
-                        label: '{{ item.name|escapejs }} ({{ item.menu.restaurant.name|escapejs }})',
-                        value: {{ item.pk }},
-                    },
-                {% endfor %}
-            ];
-            $( "#item-name-field" ).autocomplete({
-                source: availableItems,
-                select: function(event, ui) {
-                    event.preventDefault();
-                    $("#restaurant-id").val(ui.item.restaurant_id);
-                    $("#menu-item-id").val(ui.item.value);
-                    $("#item-name-field").val(ui.item.label);
-                },
-                focus: function( event, ui ) {
-                    event.preventDefault();
-                    $("#item-name-field").val(ui.item.label);
-                }
-            });
+    <script>
+        const itemInput = document.getElementById('item-name-field');
+        const menuChoices = new Map(
+            Array.from(itemInput.list.options, option => [option.value, option.dataset])
+        );
+        itemInput.addEventListener('input', () => itemInput.setCustomValidity(''));
+        itemInput.form.addEventListener('submit', event => {
+            const item = menuChoices.get(itemInput.value);
+            if (!item) {
+                event.preventDefault();
+                itemInput.setCustomValidity('Choose a menu item from the suggestions.');
+                itemInput.reportValidity();
+                return;
+            }
+            document.getElementById('restaurant-id').value = item.restaurantId;
+            document.getElementById('menu-item-id').value = item.menuItemId;
         });
     </script>
 {% endblock js-body %}
@@ -52,7 +44,12 @@
         <input type="hidden" name="menu_item_id" id="menu-item-id"/>
 
         <label for="item-name-field">Item Name</label>
-        <input type="text" id="item-name-field" name="item_name"/><br/>
+        <input type="text" id="item-name-field" name="item_name" list="menu-choices" autocomplete="off" required/><br/>
+        <datalist id="menu-choices">
+            {% for item, label in menu_choices %}
+                <option value="{{ label }}" data-restaurant-id="{{ item.menu.restaurant_id }}" data-menu-item-id="{{ item.pk }}"></option>
+            {% endfor %}
+        </datalist>
 
         <label for="comments-field">Special&nbsp;Instructions</label><br/>
         <textarea id="comments-field" name="comments"></textarea><br/>
